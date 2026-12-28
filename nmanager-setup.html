@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-87ehSmBcwsuCNGpzD6wp3VJc7gD3eKEr9nS9dpZoUG8='; style-src 'unsafe-inline'; connect-src https://bgqyvydlrxxtghopqzxu.supabase.co; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EiPtRQOxwjH4J5dMKMvBicNG8mua/XIbUSepspjzl0o='; style-src 'unsafe-inline'; connect-src https://bgqyvydlrxxtghopqzxu.supabase.co; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="color-scheme" content="light dark">
 <title>NManager · Owner setup</title>
 <style>
@@ -72,6 +72,7 @@ button:disabled{opacity:.55;cursor:progress}.secondary{background:var(--soft);co
 <div class="result-row"><span>Pilot organization</span><strong id="company"></strong></div>
 <div class="result-row" id="sandbox-row" hidden><span>Synthetic sandbox</span><strong id="sandbox-company"></strong></div>
 <div class="result-row"><span>Latest migration</span><strong id="migration"></strong></div>
+<div class="result-row" id="review-row" hidden><span>Onboarding reviews</span><strong id="review-count"></strong></div>
 <div class="result-row"><span>New organizations</span><strong>Blocked</strong></div>
 <div class="details"><label for="report">Test result</label><textarea id="report" readonly></textarea></div>
 <button id="copy" class="margin-top" type="button">Copy test result</button>
@@ -181,19 +182,32 @@ button:disabled{opacity:.55;cursor:progress}.secondary{background:var(--soft);co
       proof.second_organization_blocked === false && overview.second_organization_blocked === false &&
       proof.additional_organizations_blocked === true && overview.additional_organizations_blocked === true &&
       proof.sandbox_enabled === true && overview.sandbox_enabled === true;
-    if (!pilotOnly && !testOnly) throw new Error("Unexpected organization registry or onboarding gate. Stop and review.");
+    const closedSandbox = !!pilot && !!sandbox && organizations.length === 2 && String(sandbox.active_profiles) === "0" &&
+      proof.additional_organizations_blocked === true && overview.additional_organizations_blocked === true &&
+      proof.sandbox_enabled === false && overview.sandbox_enabled === false;
+    if (!pilotOnly && !testOnly && !closedSandbox) throw new Error("Unexpected organization registry or onboarding gate. Stop and review.");
+    let reviewCount = null;
+    if (Number(overview.latest_migration) >= 19) {
+      if (!Array.isArray(info.capabilities) || !info.capabilities.includes("onboarding.review")) throw new Error("Onboarding review capability missing.");
+      const reviews = await rpc("niv_cloud_list_onboarding_reviews");
+      if (!Array.isArray(reviews)) throw new Error("Onboarding review queue unavailable.");
+      reviewCount = reviews.length;
+    }
     clearSecret(); stage("result");
     el("verified-date", new Date(proof.first_verified_at).toLocaleString());
     el("company", pilot.company_name);
-    $("sandbox-row").hidden = !testOnly;
-    el("sandbox-company", testOnly ? sandbox.company_name : "");
+    $("sandbox-row").hidden = !testOnly && !closedSandbox;
+    el("sandbox-company", testOnly ? sandbox.company_name : closedSandbox ? sandbox.company_name + " (closed)" : "");
+    $("review-row").hidden = reviewCount === null;
+    el("review-count", reviewCount === null ? "" : reviewCount);
     el("migration", overview.latest_migration);
     $("report").value = [
       "component,name,status",
       "NMANAGER,owner_login,OK - AUTHENTICATED",
       "NMANAGER,live_totp_mfa,OK - SERVER VERIFIED",
-      testOnly ? "NMANAGER,platform_registry,OK - PILOT AND SYNTHETIC SANDBOX" : "NMANAGER,platform_registry,OK - 1 PILOT ORGANIZATION",
-      testOnly ? "GATE,additional_organizations,OK - BLOCKED" : "GATE,second_organization,OK - STILL BLOCKED"
+      testOnly ? "NMANAGER,platform_registry,OK - PILOT AND SYNTHETIC SANDBOX" : closedSandbox ? "NMANAGER,platform_registry,OK - PILOT AND CLOSED SANDBOX" : "NMANAGER,platform_registry,OK - 1 PILOT ORGANIZATION",
+      (testOnly || closedSandbox) ? "GATE,additional_organizations,OK - BLOCKED" : "GATE,second_organization,OK - STILL BLOCKED",
+      ...(reviewCount === null ? [] : ["NMANAGER,onboarding_review_queue,OK - OWNER READ"])
     ].join("\n");
     status("Owner setup verified.");
   }
