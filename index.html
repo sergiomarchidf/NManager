@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kdX1OzjECUvvtj1ICkY1+aoOCKYhj2cmrVZ4lfIGq2g='; style-src 'unsafe-inline'; connect-src https://bgqyvydlrxxtghopqzxu.supabase.co; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>NManager · Owner setup</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f8f8;--surface:#fff;--text:#102c32;--muted:#506a6e;--accent:#126477;--accent-text:#fff;--line:#cbdcde;--soft:#e7f2f2;--danger:#a41b28;--shadow:0 12px 40px #073a4710}
+@media(prefers-color-scheme:dark){:root{--bg:#081719;--surface:#10282d;--text:#f2fbfc;--muted:#b3cbcf;--accent:#22d3c5;--accent-text:#08292c;--line:#284a51;--soft:#183a40;--danger:#ffadb5;--shadow:none}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{background:#102e36;color:#fff;border-bottom:3px solid #22d3c5;padding:calc(16px + env(safe-area-inset-top)) 20px 16px}
+.brand{max-width:560px;margin:auto;display:flex;align-items:center;gap:12px}
+.mark{width:37px;height:37px;border:2px solid #65ddd4;border-radius:11px;display:grid;place-items:center;font-size:23px;font-weight:800;color:#65ddd4}
+.wordmark{font-size:20px;font-weight:750;line-height:1.2}.smallbrand{font-size:12px;color:#b5d2d7;letter-spacing:.04em}
+main{max-width:520px;margin:0 auto;padding:24px 18px calc(24px + env(safe-area-inset-bottom))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+h1{font-size:27px;line-height:1.15;letter-spacing:-.03em;margin:8px 0 12px}
+h2{font-size:22px;line-height:1.25;margin:0 0 10px}
+p{margin:0 0 20px;color:var(--muted)}
+.step{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:650;color:var(--muted);margin-bottom:15px}
+.step-number{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:var(--soft);color:var(--text)}
+label{display:block;font-weight:650;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:12px;font:inherit;min-height:48px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.field{margin-bottom:16px}
+button{border:0;border-radius:11px;padding:13px 18px;min-height:48px;background:var(--accent);color:var(--accent-text);font:inherit;font-weight:700;width:100%;cursor:pointer}
+button:disabled{opacity:.55;cursor:progress}.secondary{background:var(--soft);color:var(--text);border:1px solid var(--line)}
+.logout{margin-top:16px}.margin-top{margin-top:14px}
+.message{margin-top:16px;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:11px;overflow-wrap:anywhere;font-size:14px}
+.message.error{color:var(--danger);border-color:var(--danger)}
+.qr{width:min(220px,100%);height:auto;display:block;margin:10px auto 16px;padding:10px;background:white;border-radius:10px}
+.secret{display:block;margin:10px 0;background:var(--soft);border-radius:9px;padding:10px;font:14px/1.7 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all}
+.result-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.result-row span{color:var(--muted)}
+.good{font-weight:750;color:var(--accent)}.details{margin-top:16px;font-size:13px;color:var(--muted)}textarea{font:12px/1.5 ui-monospace,monospace;min-height:145px;resize:vertical}
+@media(max-width:370px){.card{padding:18px}main{padding:18px 12px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark" aria-hidden="true">N</div><div><div class="wordmark">NManager</div><div class="smallbrand">Nivertia</div></div></div></header>
+<main>
+<div class="card">
+<div class="step"><span class="step-number" id="stage-number">1</span> Owner setup</div>
+<form id="login">
+<h1>Sign in</h1><p>Use your dedicated Nivertia Owner account, not your company Admin account.</p>
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+<button type="submit">Continue</button>
+<noscript><p>JavaScript is required for secure login.</p></noscript>
+</form>
+<section id="mfa" hidden>
+<h1>Two-factor authentication</h1><p id="mfa-text"></p>
+<button type="button" id="enroll" hidden>Set up authenticator</button>
+<div id="factor-selection" class="field" hidden><label for="factors">Authenticator</label><select id="factors"></select></div>
+<div id="enrollment" hidden>
+<img class="qr" id="qr" alt="Authenticator enrollment QR code" hidden>
+<p>On the same phone, use the setup key in your authenticator app instead of scanning the QR code. Keep the key private.</p>
+<button type="button" class="secondary" id="show-key" hidden>Show setup key</button><code class="secret" id="secret" hidden></code>
+</div>
+<form id="verify-form" class="margin-top" hidden>
+<div class="field"><label for="otp">Verification code</label><input id="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required></div>
+<button type="submit">Verify</button>
+</form>
+</section>
+<section id="result" hidden>
+<h1>Owner verified</h1><p>Cloud authentication and platform access are confirmed.</p>
+<div class="result-row"><span>Live TOTP session</span><strong class="good">Verified</strong></div>
+<div class="result-row"><span>First verification</span><strong id="verified-date"></strong></div>
+<div class="result-row"><span>Pilot organization</span><strong id="company"></strong></div>
+<div class="result-row"><span>Latest migration</span><strong id="migration"></strong></div>
+<div class="result-row"><span>New organizations</span><strong>Blocked</strong></div>
+<div class="details"><label for="report">Test result</label><textarea id="report" readonly></textarea></div>
+<button id="copy" class="margin-top" type="button">Copy test result</button>
+</section>
+<div id="message" role="status" aria-live="polite" class="message" hidden></div>
+<button id="logout" class="secondary logout" type="button" hidden>Sign out</button>
+</div>
+</main>
+<script>(() => {
+  "use strict";
+  // This setup page uses Supabase Auth and PostgREST directly, with no external
+  // scripts, telemetry, browser storage, embedded credentials, or privileged key.
+  const PROJECT = "https://bgqyvydlrxxtghopqzxu.supabase.co";
+  const PUBLISHABLE_KEY = "sb_publishable_Gx1AphZzu0hVx6QcvaTapA_RiCyDyOw";
+  const $ = (id) => document.getElementById(id);
+  const el = (id, value) => { $(id).textContent = String(value); };
+  let token = null, factorId = null, enrollmentSecret = null, busy = false;
+  const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+
+  async function request(path, method = "POST", payload, authenticated = true) {
+    if (!path.startsWith("/auth/v1/") && !path.startsWith("/rest/v1/rpc/")) throw new Error("Unsupported API path.");
+    const headers = { apikey: PUBLISHABLE_KEY, Accept: "application/json" };
+    if (authenticated) {
+      if (!token) throw new Error("Sign in first.");
+      headers.Authorization = "Bearer " + token;
+    }
+    if (payload !== undefined) headers["Content-Type"] = "application/json";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(PROJECT + path, {
+        method, headers, body: payload === undefined ? undefined : JSON.stringify(payload),
+        credentials: "omit", cache: "no-store", redirect: "error", mode: "cors", signal: controller.signal
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        const code = String(data?.error_code || data?.code || data?.error || "").replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 60);
+        throw new Error("Request rejected (" + response.status + (code ? " · " + code : "") + ").");
+      }
+      return data;
+    } catch (e) {
+      if (e?.name === "AbortError") throw new Error("Connection timed out. Please try again.");
+      if (e instanceof TypeError) throw new Error("Connection failed. Check your internet connection and NCloud.");
+      throw e;
+    } finally { clearTimeout(timeout); }
+  }
+  const rpc = (name, payload = {}) => request("/rest/v1/rpc/" + name, "POST", payload);
+  function stage(name) {
+    for (const id of ["login", "mfa", "result"]) $(id).hidden = id !== name;
+    $("logout").hidden = name === "login";
+    $("stage-number").textContent = name === "login" ? "1" : name === "mfa" ? "2" : "3";
+  }
+  function status(message, error = false) {
+    el("message", message); $("message").classList.toggle("error", error); $("message").hidden = !message;
+  }
+  function clearSecret() {
+    enrollmentSecret = null;
+    $("qr").removeAttribute("src");
+    $("qr").hidden = true;
+    el("secret", "");
+    $("secret").hidden = true;
+    $("show-key").hidden = true;
+    $("enrollment").hidden = true;
+    $("show-key").textContent = "Show setup key";
+    $("otp").value = "";
+  }
+  function setBusy(value) {
+    busy = value;
+    for (const button of document.querySelectorAll("button")) button.disabled = value;
+  }
+  async function action(fn) {
+    if (busy) return;
+    setBusy(true); status("Working…");
+    try { await fn(); }
+    catch (e) { status(e instanceof Error ? e.message : "Something went wrong.", true); }
+    finally { setBusy(false); }
+  }
+  function acceptToken(data) {
+    const next = data?.access_token ?? data?.session?.access_token;
+    if (typeof next !== "string" || next.split(".").length !== 3) throw new Error("NCloud did not return a valid session.");
+    token = next;
+  }
+  async function logout() {
+    const wasSignedIn = !!token;
+    try { if (wasSignedIn) await request("/auth/v1/logout?scope=local", "POST"); }
+    finally {
+      token = null; factorId = null; clearSecret();
+      $("password").value = ""; $("email").value = ""; $("factors").replaceChildren();
+      $("verify-form").hidden = true; $("factor-selection").hidden = true; $("enroll").hidden = true;
+      $("report").value = ""; stage("login"); status("Signed out. No session is stored on this device.");
+    }
+  }
+  async function finish() {
+    const info = await rpc("niv_cloud_my_platform_access");
+    if (info?.platform_role !== "owner" || info?.can_manage !== true)
+      throw new Error("NCloud has not confirmed a live TOTP session. Verify your authenticator code.");
+    const proof = await rpc("niv_cloud_confirm_owner_mfa");
+    if (proof?.owner_mfa_verified !== true || proof?.second_organization_blocked !== true)
+      throw new Error("Cloud verification did not pass. Stop and review the migration.");
+    const overview = await rpc("niv_cloud_platform_overview");
+    const organizations = await rpc("niv_cloud_list_organizations");
+    if (!Array.isArray(organizations) || organizations.length !== 1 || organizations[0].slug !== "elevator-quality")
+      throw new Error("Unexpected pilot organization registry.");
+    if (overview?.second_organization_blocked !== true) throw new Error("Pilot protection was not confirmed.");
+    clearSecret(); stage("result");
+    el("verified-date", new Date(proof.first_verified_at).toLocaleString());
+    el("company", organizations[0].company_name);
+    el("migration", overview.latest_migration);
+    $("report").value = [
+      "component,name,status",
+      "NMANAGER,owner_login,OK - AUTHENTICATED",
+      "NMANAGER,live_totp_mfa,OK - SERVER VERIFIED",
+      "NMANAGER,platform_registry,OK - 1 PILOT ORGANIZATION",
+      "GATE,second_organization,OK - STILL BLOCKED"
+    ].join("\n");
+    status("Owner setup verified.");
+  }
+  async function showFactors() {
+    const user = await request("/auth/v1/user", "GET");
+    const factors = Array.isArray(user?.factors) ? user.factors.filter(f =>
+      f?.factor_type === "totp" && f?.status === "verified" && uuid.test(String(f.id))) : [];
+    $("factors").replaceChildren();
+    clearSecret(); stage("mfa");
+    if (factors.length) {
+      factors.forEach((f, index) => {
+        const option = document.createElement("option"); option.value = f.id;
+        option.textContent = f.friendly_name || "Authenticator " + (index + 1);
+        $("factors").append(option);
+      });
+      factorId = factors[0].id;
+      $("factor-selection").hidden = factors.length < 2;
+      $("enroll").hidden = true; $("verify-form").hidden = false;
+      el("mfa-text", "Enter the six-digit code from your authenticator app.");
+      status("");
+    } else {
+      factorId = null; $("factor-selection").hidden = true;
+      $("enroll").hidden = false; $("verify-form").hidden = true;
+      el("mfa-text", "Connect an authenticator app to protect your Nivertia Owner account.");
+      status("");
+    }
+  }
+  async function signIn() {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!email || !password) throw new Error("Enter your Nivertia Owner email and password.");
+    try {
+      acceptToken(await request("/auth/v1/token?grant_type=password", "POST", { email, password }, false));
+    } finally { $("password").value = ""; }
+    try {
+      const access = await rpc("niv_cloud_my_platform_access");
+      if (access?.is_operator !== true || access?.platform_role !== "owner") {
+        await logout().catch(() => {});
+        throw new Error("This is not the dedicated Nivertia Owner account. Use the separate NManager login.");
+      }
+      if (access.can_manage) await finish();
+      else await showFactors();
+    } catch (e) {
+      if (!$("login").hidden) { token = null; }
+      throw e;
+    }
+  }
+
+  async function enroll() {
+    if (!token || factorId) throw new Error("Sign in or use the existing authenticator.");
+    const result = await request("/auth/v1/factors", "POST", {
+      factor_type: "totp", friendly_name: "NManager " + new Date().toISOString().slice(0, 19)
+    });
+    if (!uuid.test(String(result?.id)) || typeof result?.totp?.secret !== "string")
+      throw new Error("NCloud did not return a valid authenticator setup.");
+    factorId = result.id;
+    enrollmentSecret = result.totp.secret;
+    const raw = result.totp.qr_code;
+    if (typeof raw === "string" && raw.length < 100000) {
+      let src = null;
+      if (raw.startsWith("data:image/svg+xml") || raw.startsWith("data:image/png;base64,")) src = raw;
+      else if (raw.trim().startsWith("<svg")) src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(raw);
+      if (src) { $("qr").src = src; $("qr").hidden = false; }
+    }
+    $("enrollment").hidden = false;
+    $("show-key").hidden = false;
+    $("enroll").hidden = true; $("verify-form").hidden = false;
+    el("mfa-text", "Add this account in an authenticator app, then enter its six-digit code.");
+    status("Authenticator setup is ready.");
+  }
+  async function verify() {
+    const code = $("otp").value.trim().replace(/\s/g, "");
+    if (!uuid.test(String(factorId)) || !/^\d{6}$/.test(code)) throw new Error("Enter a valid six-digit authenticator code.");
+    $("otp").value = "";
+    const challenge = await request("/auth/v1/factors/" + factorId + "/challenge", "POST", {});
+    if (!uuid.test(String(challenge?.id))) throw new Error("NCloud did not return a valid MFA challenge.");
+    acceptToken(await request("/auth/v1/factors/" + factorId + "/verify", "POST", { challenge_id: challenge.id, code }));
+    clearSecret();
+    await finish();
+  }
+  $("login").addEventListener("submit", e => { e.preventDefault(); action(signIn); });
+  $("verify-form").addEventListener("submit", e => { e.preventDefault(); action(verify); });
+  $("enroll").addEventListener("click", () => action(enroll));
+  $("factors").addEventListener("change", () => { if (uuid.test($("factors").value)) factorId = $("factors").value; });
+  $("logout").addEventListener("click", () => action(logout));
+  $("show-key").addEventListener("click", () => {
+    if (!enrollmentSecret) return;
+    const show = $("secret").hidden;
+    el("secret", show ? enrollmentSecret : "");
+    $("secret").hidden = !show; $("show-key").textContent = show ? "Hide setup key" : "Show setup key";
+  });
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("report").value); status("Test result copied."); }
+    catch { $("report").focus(); $("report").select(); status("Select and copy the test result."); }
+  });
+  window.addEventListener("pagehide", () => {
+    token = null; factorId = null; clearSecret(); $("password").value = "";
+  });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) { stage("login"); status(""); } });
+  stage("login");
+})();
+</script>
+</body>
+</html>
