@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kdX1OzjECUvvtj1ICkY1+aoOCKYhj2cmrVZ4lfIGq2g='; style-src 'unsafe-inline'; connect-src https://bgqyvydlrxxtghopqzxu.supabase.co; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-87ehSmBcwsuCNGpzD6wp3VJc7gD3eKEr9nS9dpZoUG8='; style-src 'unsafe-inline'; connect-src https://bgqyvydlrxxtghopqzxu.supabase.co; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="color-scheme" content="light dark">
 <title>NManager · Owner setup</title>
 <style>
@@ -70,6 +70,7 @@ button:disabled{opacity:.55;cursor:progress}.secondary{background:var(--soft);co
 <div class="result-row"><span>Live TOTP session</span><strong class="good">Verified</strong></div>
 <div class="result-row"><span>First verification</span><strong id="verified-date"></strong></div>
 <div class="result-row"><span>Pilot organization</span><strong id="company"></strong></div>
+<div class="result-row" id="sandbox-row" hidden><span>Synthetic sandbox</span><strong id="sandbox-company"></strong></div>
 <div class="result-row"><span>Latest migration</span><strong id="migration"></strong></div>
 <div class="result-row"><span>New organizations</span><strong>Blocked</strong></div>
 <div class="details"><label for="report">Test result</label><textarea id="report" readonly></textarea></div>
@@ -168,23 +169,31 @@ button:disabled{opacity:.55;cursor:progress}.secondary{background:var(--soft);co
     if (info?.platform_role !== "owner" || info?.can_manage !== true)
       throw new Error("NCloud has not confirmed a live TOTP session. Verify your authenticator code.");
     const proof = await rpc("niv_cloud_confirm_owner_mfa");
-    if (proof?.owner_mfa_verified !== true || proof?.second_organization_blocked !== true)
+    if (proof?.owner_mfa_verified !== true)
       throw new Error("Cloud verification did not pass. Stop and review the migration.");
     const overview = await rpc("niv_cloud_platform_overview");
     const organizations = await rpc("niv_cloud_list_organizations");
-    if (!Array.isArray(organizations) || organizations.length !== 1 || organizations[0].slug !== "elevator-quality")
-      throw new Error("Unexpected pilot organization registry.");
-    if (overview?.second_organization_blocked !== true) throw new Error("Pilot protection was not confirmed.");
+    if (!Array.isArray(organizations)) throw new Error("Unexpected organization registry.");
+    const pilot = organizations.find(o => o.slug === "elevator-quality" && o.organization_id === "1d5e5067-0751-4c8f-8aa7-6a04d8dcf3ef");
+    const sandbox = organizations.find(o => o.slug === "nivertia-sandbox" && o.organization_id === "0165555d-21c2-4f29-b3a3-ec2baf0aa75b");
+    const pilotOnly = !!pilot && organizations.length === 1 && proof.second_organization_blocked === true && overview.second_organization_blocked === true;
+    const testOnly = !!pilot && !!sandbox && organizations.length === 2 && String(sandbox.active_profiles) === "1" &&
+      proof.second_organization_blocked === false && overview.second_organization_blocked === false &&
+      proof.additional_organizations_blocked === true && overview.additional_organizations_blocked === true &&
+      proof.sandbox_enabled === true && overview.sandbox_enabled === true;
+    if (!pilotOnly && !testOnly) throw new Error("Unexpected organization registry or onboarding gate. Stop and review.");
     clearSecret(); stage("result");
     el("verified-date", new Date(proof.first_verified_at).toLocaleString());
-    el("company", organizations[0].company_name);
+    el("company", pilot.company_name);
+    $("sandbox-row").hidden = !testOnly;
+    el("sandbox-company", testOnly ? sandbox.company_name : "");
     el("migration", overview.latest_migration);
     $("report").value = [
       "component,name,status",
       "NMANAGER,owner_login,OK - AUTHENTICATED",
       "NMANAGER,live_totp_mfa,OK - SERVER VERIFIED",
-      "NMANAGER,platform_registry,OK - 1 PILOT ORGANIZATION",
-      "GATE,second_organization,OK - STILL BLOCKED"
+      testOnly ? "NMANAGER,platform_registry,OK - PILOT AND SYNTHETIC SANDBOX" : "NMANAGER,platform_registry,OK - 1 PILOT ORGANIZATION",
+      testOnly ? "GATE,additional_organizations,OK - BLOCKED" : "GATE,second_organization,OK - STILL BLOCKED"
     ].join("\n");
     status("Owner setup verified.");
   }
