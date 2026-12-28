@@ -1,0 +1,1 @@
+{"id": "./", "name": "NManager", "short_name": "NManager", "start_url": "./", "scope": "./", "display": "standalone", "theme_color": "#14251c", "background_color": "#14251c", "icons": [{"src": "icon-192.png", "type": "image/png", "sizes": "192x192"}, {"src": "icon-512.png", "type": "image/png", "sizes": "512x512"}]}
