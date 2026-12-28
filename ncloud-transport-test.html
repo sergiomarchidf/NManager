@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gc5GYiAjN+64cPFBAKOZ3KN5chdV8AH31ApeGfHyPfk='; style-src 'unsafe-inline'; connect-src https://bgqyvydlrxxtghopqzxu.supabase.co wss://bgqyvydlrxxtghopqzxu.supabase.co; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>NManager · Transport diagnostics</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f8f8;--surface:#fff;--text:#102c32;--muted:#506a6e;--accent:#126477;--accent-text:#fff;--line:#cbdcde;--soft:#e7f2f2;--danger:#a41b28;--shadow:0 12px 40px #073a4710}
+@media(prefers-color-scheme:dark){:root{--bg:#081719;--surface:#10282d;--text:#f2fbfc;--muted:#b3cbcf;--accent:#22d3c5;--accent-text:#08292c;--line:#284a51;--soft:#183a40;--danger:#ffadb5;--shadow:none}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{background:#102e36;color:#fff;border-bottom:3px solid #22d3c5;padding:calc(16px + env(safe-area-inset-top)) 20px 16px}
+.brand{max-width:560px;margin:auto;display:flex;align-items:center;gap:12px}
+.mark{width:37px;height:37px;border:2px solid #65ddd4;border-radius:11px;display:grid;place-items:center;font-size:23px;font-weight:800;color:#65ddd4}
+.wordmark{font-size:20px;font-weight:750;line-height:1.2}.smallbrand{font-size:12px;color:#b5d2d7;letter-spacing:.04em}
+main{max-width:520px;margin:0 auto;padding:24px 18px calc(24px + env(safe-area-inset-bottom))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+h1{font-size:27px;line-height:1.15;letter-spacing:-.03em;margin:8px 0 12px}
+h2{font-size:22px;line-height:1.25;margin:0 0 10px}
+p{margin:0 0 20px;color:var(--muted)}
+.step{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:650;color:var(--muted);margin-bottom:15px}
+.step-number{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:var(--soft);color:var(--text)}
+label{display:block;font-weight:650;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:12px;font:inherit;min-height:48px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.field{margin-bottom:16px}
+button{border:0;border-radius:11px;padding:13px 18px;min-height:48px;background:var(--accent);color:var(--accent-text);font:inherit;font-weight:700;width:100%;cursor:pointer}
+button:disabled{opacity:.55;cursor:progress}.secondary{background:var(--soft);color:var(--text);border:1px solid var(--line)}
+.logout{margin-top:16px}.margin-top{margin-top:14px}
+.message{margin-top:16px;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:11px;overflow-wrap:anywhere;font-size:14px}
+.message.error{color:var(--danger);border-color:var(--danger)}
+.qr{width:min(220px,100%);height:auto;display:block;margin:10px auto 16px;padding:10px;background:white;border-radius:10px}
+.secret{display:block;margin:10px 0;background:var(--soft);border-radius:9px;padding:10px;font:14px/1.7 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all}
+.result-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.result-row span{color:var(--muted)}
+.good{font-weight:750;color:var(--accent)}.details{margin-top:16px;font-size:13px;color:var(--muted)}textarea{font:12px/1.5 ui-monospace,monospace;min-height:145px;resize:vertical}
+@media(max-width:370px){.card{padding:18px}main{padding:18px 12px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark" aria-hidden="true">N</div><div><div class="wordmark">NManager</div><div class="smallbrand">NCloud transport diagnostics</div></div></div></header>
+<main><div class="card">
+<h1>Live transport test</h1><p>Verify the existing pilot connection with two independent accounts. No existing business records will be edited. A synthetic client and PDF will be created and removed after review.</p>
+<form id="admin-form"><h2>1. Company Admin</h2><p>Elevator Quality account, not the platform owner.</p><div class="field"><label for="admin-email">Email</label><input id="admin-email" type="email" autocomplete="username" required></div><div class="field"><label for="admin-password">Password</label><input id="admin-password" type="password" autocomplete="current-password" required></div><button>Continue</button></form>
+<form id="owner-form" hidden><h2>2. Nivertia Owner</h2><p>Use your separate owner credentials.</p><div class="field"><label for="owner-email">Email</label><input id="owner-email" type="email" autocomplete="username" required></div><div class="field"><label for="owner-password">Password</label><input id="owner-password" type="password" autocomplete="current-password" required></div><button>Continue</button></form>
+<form id="otp-form" hidden><h2>3. Owner verification</h2><div class="field"><label for="factor">Authenticator</label><select id="factor"></select></div><div class="field"><label for="otp">Six-digit code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div><button>Verify</button></form>
+<form id="run-form" hidden><h2>4. Run diagnostics</h2><p>Keep this page open for up to two minutes. The test archives its temporary client. The synthetic PDF must be removed separately after the test.</p><label style="display:flex;gap:12px;align-items:flex-start;font-weight:500;margin-bottom:16px"><input id="consent" type="checkbox" required style="width:22px;min-height:22px;flex-shrink:0;margin-top:3px">I authorize the creation of these two synthetic test records in the pilot company.</label><button>Run transport test</button></form>
+<div class="message" id="status" role="status" aria-live="polite">Sign in as the company Admin to begin.</div>
+<div class="details"><label for="report">Test report</label><textarea id="report" readonly>component,name,status</textarea></div>
+<button type="button" class="margin-top" id="copy" hidden>Copy test report</button>
+<p class="details">The page stores neither credentials nor tokens. No production data is shown. Pilot-only diagnostics; this is not multi-company certification.</p>
+</div></main>
+<script>(() => {
+  'use strict';
+  const PROJECT='https://bgqyvydlrxxtghopqzxu.supabase.co';
+  const KEY='sb_publishable_Gx1AphZzu0hVx6QcvaTapA_RiCyDyOw';
+  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const $=id=>document.getElementById(id);
+  const token={admin:null,owner:null}; let factor=null,running=false,done=false;
+  let lines=['component,name,status'], sockets=[], clientId=null,documentId=null,objectPath=null, runId=null;
+  const require=(condition,msg)=>{if(!condition)throw Error(msg)};
+  const id=()=>crypto.randomUUID();
+  const delay=ms=>new Promise(r=>setTimeout(r,ms));
+  function log(component,name,status){lines.push([component,name,status].join(','));$('report').value=lines.join('\n');}
+  function status(s){$('status').textContent=s;}
+  function safeError(e){return String(e?.message||'Unexpected failure').replace(/[^a-zA-Z0-9 _.:/-]/g,'').slice(0,160)}
+  async function req(path,method='GET',role=null,payload=undefined,raw=false,ctype=null){
+    require(/^\/(auth\/v1\/|rest\/v1\/|storage\/v1\/)/.test(path),'Invalid API route');
+    const h={apikey:KEY,Accept:raw?'*/*':'application/json'};
+    if(role){require(token[role],'Sign in first');h.Authorization='Bearer '+token[role];}
+    if(payload!==undefined)h['Content-Type']=ctype||'application/json';
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);
+    try{
+      const r=await fetch(PROJECT+path,{method,headers:h,body:payload===undefined?undefined:ctype?payload:JSON.stringify(payload),credentials:'omit',cache:'no-store',redirect:'error',signal:ctrl.signal});
+      const data=raw&&r.ok?new Uint8Array(await r.arrayBuffer()):await r.json().catch(()=>null);
+      return {ok:r.ok,status:r.status,data};
+    } catch {throw Error('Network request failed or timed out');} finally {clearTimeout(timer)}
+  }
+  function good(r,m){require(r.ok,m+' HTTP '+r.status);return r.data}
+  function rpc(name,role,p={}){return req('/rest/v1/rpc/'+name,'POST',role,p)}
+  function denyRows(r,msg){require((r.ok&&Array.isArray(r.data)&&r.data.length===0)||[401,403].includes(r.status),msg+' HTTP '+r.status)}
+  function denyFile(r,msg){require(!r.ok&&[400,401,403,404].includes(r.status),msg+' HTTP '+r.status)}
+  function setToken(role,data){require(typeof data?.access_token==='string'&&data.access_token.split('.').length===3,'No valid session returned');token[role]=data.access_token;}
+  async function signIn(role){
+    const email=$(role+'-email').value.trim(),password=$(role+'-password').value;
+    require(email&&password,'Email and password required');
+    try{setToken(role,good(await req('/auth/v1/token?grant_type=password','POST',null,{email,password}),'Login rejected'));}
+    finally{$(role+'-password').value='';}
+    if(role==='admin'){
+      const org=good(await rpc('niv_cloud_my_organization',role),'Organization lookup failed');
+      require(Array.isArray(org)&&org.length===1&&org[0].slug==='elevator-quality'&&org[0].role_code==='admin','Use the Elevator Quality Admin account');
+      log('AUTH','customer_admin','OK - PILOT ADMIN');$('admin-form').hidden=true;$('owner-form').hidden=false;
+      status('Customer Admin authenticated. Sign in as the dedicated Nivertia Owner.');
+    }else{
+      const access=good(await rpc('niv_cloud_my_platform_access',role),'Platform access lookup failed');
+      require(access?.is_operator===true&&access.platform_role==='owner','Use the dedicated Nivertia Owner account');
+      const user=good(await req('/auth/v1/user','GET',role),'Owner factors unavailable');
+      const verified=(user?.factors||[]).filter(f=>f.factor_type==='totp'&&f.status==='verified'&&UUID.test(f.id));
+      require(verified.length>=1,'Complete Owner Setup first');
+      $('factor').replaceChildren();verified.forEach((f,i)=>{const o=document.createElement('option');o.value=f.id;o.textContent='Authenticator '+(i+1);$('factor').append(o);});factor=verified[0].id;
+      $('owner-form').hidden=true;$('otp-form').hidden=false;status('Enter the current authenticator code.');
+    }
+  }
+  async function verify(){
+    const code=$('otp').value.trim();$('otp').value='';require(/^\d{6}$/.test(code)&&UUID.test(factor),'Enter six digits');
+    const challenge=good(await req('/auth/v1/factors/'+factor+'/challenge','POST','owner',{}),'MFA challenge failed');
+    require(UUID.test(challenge?.id),'Invalid MFA challenge');
+    setToken('owner',good(await req('/auth/v1/factors/'+factor+'/verify','POST','owner',{challenge_id:challenge.id,code}),'MFA verification rejected'));
+    const access=good(await rpc('niv_cloud_my_platform_access','owner'),'MFA check failed');require(access?.can_manage===true&&access.platform_role==='owner','Owner live MFA not verified');
+    const org=good(await rpc('niv_cloud_my_organization','owner'),'Owner isolation probe failed');require(Array.isArray(org)&&org.length===0,'Owner unexpectedly has a customer membership');
+    log('AUTH','platform_owner','OK - LIVE MFA');$('otp-form').hidden=true;$('run-form').hidden=false;status('Both accounts verified. Ready for the synthetic transport test.');
+  }
+  // Phoenix protocol 1.0; scope all subscriptions to the exact synthetic client.
+  function socket(role,recordId){
+    const ws=new WebSocket(PROJECT.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(KEY)+'&vsn=1.0.0');
+    const topic='realtime:niv-diagnostic-'+id();let seq=1,subscription=null,joined=false,healthy=true,received=[],lastHeartbeat=null,heartbeatAck=false;
+    const sock={ws,received,get healthy(){return healthy&&joined&&ws.readyState===1},get heartbeatAck(){return heartbeatAck},close(){healthy=false;clearInterval(hb);clearTimeout(timeout);try{ws.close()}catch{}}};sockets.push(sock);
+    let resolve,reject;const open=new Promise((r,j)=>{resolve=r;reject=j});
+    const timeout=setTimeout(()=>{healthy=false;reject(Error(role+' Realtime join timeout'));sock.close()},18000);
+    const send=(topic,event,payload,ref,join_ref=null)=>ws.send(JSON.stringify({topic,event,payload,ref,join_ref}));
+    const hb=setInterval(()=>{if(ws.readyState===1){lastHeartbeat=String(++seq);heartbeatAck=false;send('phoenix','heartbeat',{},lastHeartbeat)}},6000);
+    ws.onopen=()=>send(topic,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false},private:false,postgres_changes:[{event:'UPDATE',schema:'public',table:'eq_clients',filter:'id=eq.'+recordId}]},access_token:token[role]},'1','1');
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}const p=m.payload;
+      if(m.topic==='phoenix'&&m.event==='phx_reply'&&m.ref===lastHeartbeat&&p?.status==='ok')heartbeatAck=true;
+      if(m.topic!==topic)return;
+      if(m.event==='phx_reply'&&m.ref==='1'){
+        const sub=p?.response?.postgres_changes?.find(x=>x.schema==='public'&&x.table==='eq_clients'&&x.event==='UPDATE');
+        if(p?.status!=='ok'||sub?.id===undefined){healthy=false;clearTimeout(timeout);reject(Error(role+' Realtime subscription not accepted'));return;}
+        subscription=sub.id;joined=true;clearTimeout(timeout);resolve(sock);
+      }
+      if(m.event==='system'&&p?.status==='error'||m.event==='phx_error'||m.event==='phx_close')healthy=false;
+      if(m.event==='postgres_changes'&&p?.ids?.includes(subscription)&&p?.data?.schema==='public'&&p?.data?.table==='eq_clients'&&p?.data?.type==='UPDATE'&&p?.data?.record?.id===recordId)received.push({revision:String(p.data.record.revision),name:p.data.record.name});
+    };
+    ws.onerror=()=>{healthy=false;reject(Error(role+' Realtime connection failed'))};ws.onclose=()=>{healthy=false;reject(Error(role+' Realtime connection closed'))};return open;
+  }
+  function pdf(){
+    const text='BT /F1 14 Tf 50 750 Td (NIVERTIA synthetic transport diagnostic - no customer data) Tj ET';
+    const obj=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+text.length+' >>\nstream\n'+text+'\nendstream'];
+    let s='%PDF-1.4\n',offset=[0];obj.forEach((o,i)=>{offset.push(s.length);s+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});const x=s.length;
+    s+='xref\n0 6\n0000000000 65535 f \n'+offset.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF\n';return new TextEncoder().encode(s);
+  }
+  const clientRead=(role)=>req('/rest/v1/eq_clients?select=id,name,revision,archived&id=eq.'+clientId,'GET',role);
+  const clientSave=(name,rev,archived)=>rpc('eq_cloud_save_client','admin',{p_command:id(),p_client:clientId,p_revision:rev,p_name:name,p_address:'Synthetic diagnostic only',p_contacts:{},p_archived:archived});
+  async function archiveClient(){
+    if(!clientId)return;try{const rows=good(await clientRead('admin'),'Diagnostic client lookup failed');require(rows.length===1&&rows[0].name.startsWith('NIV-DIAG-'+runId),'Diagnostic client mismatch');
+      if(!rows[0].archived)good(await clientSave(rows[0].name,rows[0].revision,true),'Diagnostic archive failed');log('CLEANUP','synthetic_client','OK - ARCHIVED; ID '+clientId);
+    }catch(e){log('CLEANUP','synthetic_client','PENDING - '+clientId);}
+  }
+  async function run(){
+    require(!done,'This test has already been run');require($('consent').checked,'Confirm synthetic fixture creation');done=true;$('run-form').hidden=true;runId=id();log('TEST','run_id',runId);
+    let failed=false;try{
+      status('Testing REST and record isolation…');
+      const name='NIV-DIAG-'+runId;
+      clientId=good(await clientSave(name,null,false),'Synthetic client creation failed');require(UUID.test(clientId),'Invalid diagnostic client ID');log('FIXTURE','client_id',clientId);
+      const rows=good(await clientRead('admin'),'Admin read failed');require(rows.length===1&&rows[0].id===clientId&&rows[0].name===name,'Synthetic client mismatch');log('REST','admin_create_and_read','OK - REAL RPC AND SELECT');
+      denyRows(await clientRead('owner'),'Owner could read diagnostic client');denyRows(await clientRead(null),'Anonymous client read was not denied');log('REST','owner_and_anonymous_read','OK - NO RECORD RETURNED');
+      const ownerWrite=await rpc('eq_cloud_save_client','owner',{p_command:id(),p_client:clientId,p_revision:rows[0].revision,p_name:name,p_address:'Synthetic diagnostic only',p_contacts:{},p_archived:false});require([401,403].includes(ownerWrite.status),'Owner write was not explicitly denied HTTP '+ownerWrite.status);log('REST','owner_write','OK - DENIED');
+      status('Testing Realtime WebSocket delivery. Keep this page open…');
+      const positive=await socket('admin',clientId);const negative=await socket('owner',clientId);await delay(2000);
+      const changed=name+'-UPDATED';good(await clientSave(changed,rows[0].revision,false),'Synthetic update failed');
+      for(let i=0;i<20&&!positive.received.some(r=>r.name===changed);i++)await delay(750);
+      require(positive.received.some(r=>r.name===changed)&&positive.healthy,'Authorized Realtime update not received');log('REALTIME','admin_update','OK - EVENT RECEIVED');
+      await delay(7000);require(negative.healthy&&negative.heartbeatAck&&!negative.received.length,'Owner Realtime isolation inconclusive or event leaked');log('REALTIME','owner_subscription','OK - CONNECTED / NO PILOT UPDATE IN OBSERVATION WINDOW');
+      sockets.forEach(s=>s.close());sockets=[];
+      status('Testing upload, authenticated download and private access…');
+      const bytes=pdf();const filename='NIV-DIAG-'+runId+'.pdf';
+      const reservation=good(await rpc('eq_cloud_reserve_document','admin',{p_command:id(),p_type:'manual',p_equipment:null,p_report:null,p_filename:filename,p_mime:'application/pdf',p_size:bytes.length,p_consent:false}),'Document reservation failed');
+      require(UUID.test(reservation?.id)&&reservation.bucket==='eq-manuals'&&typeof reservation.path==='string'&&/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/i.test(reservation.path)&&reservation.path.endsWith('/'+reservation.id+'.pdf'),'Unexpected reservation');
+      documentId=reservation.id;objectPath=reservation.path;log('FIXTURE','document_id',documentId);log('FIXTURE','storage_path','eq-manuals/'+objectPath);
+      const path=objectPath.split('/').map(encodeURIComponent).join('/');
+      good(await req('/storage/v1/object/eq-manuals/'+path,'POST','admin',bytes,false,'application/pdf'),'Private upload failed');
+      const result=good(await rpc('eq_cloud_confirm_document','admin',{p_command:id(),p_document:documentId}),'Document confirmation failed');require(result===documentId,'Document confirmation mismatch');log('STORAGE','upload_and_confirmation','OK - REAL PRIVATE PDF');
+      const download='/storage/v1/object/authenticated/eq-manuals/'+path;
+      const data=good(await req(download,'GET','admin',undefined,true),'Authenticated download failed');require(data.length===bytes.length&&data.every((b,i)=>b===bytes[i]),'Downloaded bytes differ');log('STORAGE','admin_download','OK - EXACT BYTES');
+      denyFile(await req(download,'GET','owner',undefined,true),'Owner private download was not denied');denyFile(await req(download,'GET',null,undefined,true),'Anonymous private download was not denied');denyFile(await req('/storage/v1/object/public/eq-manuals/'+path,'GET',null,undefined,true),'Public object URL was not denied');log('STORAGE','owner_anonymous_and_public_download','OK - DENIED');
+      const docRows='/rest/v1/eq_documents?select=id,upload_status&id=eq.'+documentId;
+      const d=good(await req(docRows,'GET','admin'),'Admin document metadata failed');require(d.length===1&&d[0].upload_status==='ready','Document metadata mismatch');denyRows(await req(docRows,'GET','owner'),'Owner could read the document metadata');log('REST','document_metadata_isolation','OK - VERIFIED');
+    }catch(e){failed=true;log('TEST','execution','ERROR - '+safeError(e));}
+    finally{sockets.forEach(s=>s.close());sockets=[];await archiveClient();if(documentId)log('CLEANUP','synthetic_pdf','PENDING - REMOVE ONLY THIS STORAGE OBJECT AND METADATA AFTER REVIEW');log('GATE','second_organization','UNCHANGED - MUST REMAIN BLOCKED');log('TEST','result',failed?'INCOMPLETE - REVIEW BEFORE RETRY':'OK - PILOT TRANSPORT CHECKS PASSED / CLEANUP PENDING');status(failed?'Test incomplete. Copy the report for review. Do not retry yet.':'Test completed. Copy the report. The synthetic PDF still requires cleanup.');$('copy').hidden=false;await logout();}
+  }
+  async function logout(){for(const r of ['admin','owner']){try{if(token[r])await req('/auth/v1/logout?scope=local','POST',r);}catch{}finally{token[r]=null}}$('admin-password').value='';$('owner-password').value='';$('otp').value='';}
+  async function action(fn){if(running)return;running=true;for(const b of document.querySelectorAll('button'))b.disabled=true;try{await fn()}catch(e){status(safeError(e));}finally{running=false;for(const b of document.querySelectorAll('button'))b.disabled=false;}}
+  for(const [form,fn] of [['admin-form',()=>signIn('admin')],['owner-form',()=>signIn('owner')],['otp-form',verify],['run-form',run]])$(form).addEventListener('submit',e=>{e.preventDefault();action(fn)});
+  $('factor').addEventListener('change',()=>{if(UUID.test($('factor').value))factor=$('factor').value});
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('report').value);status('Test report copied.');}catch{$('report').focus();$('report').select();}};
+  window.addEventListener('pagehide',()=>{sockets.forEach(s=>s.close());token.admin=token.owner=null;$('admin-password').value=$('owner-password').value=$('otp').value='';});
+})();
+</script></body></html>
